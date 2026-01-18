@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Продукты API</title>
+</head>
+<body>
+  <h1>Список продуктов</h1>
+  <ul id="productList"></ul>
+
+  <h2>Добавить продукт</h2>
+  <form id="addProductForm">
+    <label>Имя: <input type="text" id="name" required></label><br>
+    <label>Цена: <input type="number" id="price" required></label><br>
+    <label>Описание: <input type="text" id="description" required></label><br>
+    <button type="submit">Добавить</button>
+  </form>
+
+  <script>
+    // Загрузка списка продуктов
+    async function loadProducts() {
+      const response = await fetch('/products');
+      const products = await response.json();
+      const list = document.getElementById('productList');
+      list.innerHTML = '';
+      products.forEach(product => {
+        const li = document.createElement('li');
+        li.textContent = `${product.name} - ${product.price} руб. (${product.description})`;
+        list.appendChild(li);
+      });
+    }
+
+    // Добавление продукта
+    document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value;
+      const price = document.getElementById('price').value;
+      const description = document.getElementById('description').value;
+
+      await fetch('/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, price, description }),
+      });
+
+      loadProducts(); // Обновить список
+    });
+
+    // Инициализация
+    loadProducts();
+  </script>
+</body>
+</html>
